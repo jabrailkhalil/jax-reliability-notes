@@ -1,0 +1,33 @@
+name: Reproduce the offline CSV review
+on:
+  push:
+    paths:
+      - 'examples/dvc-review/**'
+      - '.github/workflows/dvc-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: windows-latest
+            python: '3.14'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run unit tests and compare the example byte for byte
+        shell: bash
+        working-directory: examples/dvc-review
+        run: |
+          python -m unittest -v
+          python review.py build example.csv --revision 332a53a0aac6258067e3efe01af1d6c2ac33cf73 --metric "Validation F1" --output copy.html
+          cmp review.html copy.html
