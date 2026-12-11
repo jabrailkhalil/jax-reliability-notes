@@ -1,0 +1,9 @@
+{"op":"reset","generation":1,"space":"demo-320x120"}
+{"op":"frame","generation":1,"seq":1,"time_ms":0,"items":[[[[10,12],[150,12],[150,40],[10,40]],"Pay $10",0.98]]}
+{"op":"frame","generation":1,"seq":2,"time_ms":80,"items":[[[[11,12],[151,12],[151,40],[11,40]],"Pay $10",0.99]]}
+{"op":"result","generation":1,"id":1,"revision":1,"text":"Pay $10","translation":"Payer 10 $"}
+{"op":"frame","generation":1,"seq":3,"time_ms":160,"items":[[[[11,12],[151,12],[151,40],[11,40]],"Pay $18",0.99]]}
+{"op":"frame","generation":1,"seq":4,"time_ms":240,"status":"failed"}
+{"op":"frame","generation":1,"seq":5,"time_ms":320,"items":[[[[11,12],[151,12],[151,40],[11,40]],"Pay $18",0.97]]}
+{"op":"frame","generation":1,"seq":6,"time_ms":400,"items":[]}
+{"op":"result","generation":1,"id":1,"revision":2,"text":"Pay $18","translation":"Payer 18 $"}

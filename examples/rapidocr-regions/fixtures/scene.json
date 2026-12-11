@@ -1,0 +1,586 @@
+{
+  "versions": {
+    "rapidocr": "3.10.1",
+    "onnxruntime": "1.32.0",
+    "pillow": "13.0.0",
+    "numpy": "2.5.5"
+  },
+  "font_sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+  "frames": [
+    {
+      "seq": 1,
+      "truth": {
+        "total": {
+          "text": "Total 2450",
+          "bounds": [
+            54,
+            43,
+            294,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order ready",
+          "bounds": [
+            55,
+            138,
+            331,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            55,
+            240,
+            172,
+            285
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            655,
+            240,
+            772,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1690.6218379999984
+    },
+    {
+      "seq": 2,
+      "truth": {
+        "total": {
+          "text": "Total 2450",
+          "bounds": [
+            56,
+            44,
+            296,
+            79
+          ]
+        },
+        "order": {
+          "text": "Order ready",
+          "bounds": [
+            57,
+            139,
+            333,
+            184
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            57,
+            241,
+            174,
+            286
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            657,
+            241,
+            774,
+            286
+          ]
+        }
+      },
+      "recognition_ms": 1357.1478499999969
+    },
+    {
+      "seq": 3,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            52,
+            43,
+            292,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order ready",
+          "bounds": [
+            53,
+            138,
+            329,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            53,
+            240,
+            170,
+            285
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            653,
+            240,
+            770,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1355.4471430000062
+    },
+    {
+      "seq": 4,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            54,
+            45,
+            294,
+            80
+          ]
+        },
+        "order": {
+          "text": "Order ready",
+          "bounds": [
+            55,
+            140,
+            331,
+            185
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            55,
+            242,
+            172,
+            287
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            655,
+            242,
+            772,
+            287
+          ]
+        }
+      },
+      "recognition_ms": 1360.6344319999976
+    },
+    {
+      "seq": 5,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            53,
+            43,
+            293,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            54,
+            138,
+            420,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            54,
+            240,
+            171,
+            285
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            654,
+            240,
+            771,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1366.7891329999975
+    },
+    {
+      "seq": 6,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            56,
+            42,
+            296,
+            77
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            57,
+            137,
+            423,
+            182
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            57,
+            239,
+            174,
+            284
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            657,
+            239,
+            774,
+            284
+          ]
+        }
+      },
+      "recognition_ms": 1364.0265910000126
+    },
+    {
+      "seq": 7,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            52,
+            44,
+            292,
+            79
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            53,
+            139,
+            419,
+            184
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            53,
+            241,
+            170,
+            286
+          ]
+        }
+      },
+      "recognition_ms": 1337.5919420000032
+    },
+    {
+      "seq": 8,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            54,
+            43,
+            294,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            55,
+            138,
+            421,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            55,
+            240,
+            172,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1339.6798830000023
+    },
+    {
+      "seq": 9,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            54,
+            43,
+            294,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            55,
+            138,
+            421,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            55,
+            240,
+            172,
+            285
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            655,
+            240,
+            772,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1362.5959499999994
+    },
+    {
+      "seq": 10,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            56,
+            44,
+            296,
+            79
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            57,
+            139,
+            423,
+            184
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            57,
+            241,
+            174,
+            286
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            657,
+            241,
+            774,
+            286
+          ]
+        }
+      },
+      "recognition_ms": 1357.335715000005
+    },
+    {
+      "seq": 11,
+      "truth": {},
+      "recognition_ms": 1326.6411240000052
+    },
+    {
+      "seq": 12,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            54,
+            45,
+            294,
+            80
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            55,
+            140,
+            421,
+            185
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            55,
+            242,
+            172,
+            287
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            655,
+            242,
+            772,
+            287
+          ]
+        }
+      },
+      "recognition_ms": 1372.303678999998
+    },
+    {
+      "seq": 13,
+      "truth": {
+        "total": {
+          "text": "Total 2458",
+          "bounds": [
+            53,
+            43,
+            293,
+            78
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            54,
+            138,
+            420,
+            183
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            54,
+            240,
+            171,
+            285
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            654,
+            240,
+            771,
+            285
+          ]
+        }
+      },
+      "recognition_ms": 1369.01304700001
+    },
+    {
+      "seq": 14,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            56,
+            42,
+            296,
+            77
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            57,
+            137,
+            423,
+            182
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            57,
+            239,
+            174,
+            284
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            657,
+            239,
+            774,
+            284
+          ]
+        }
+      },
+      "recognition_ms": 1366.4738650000031
+    },
+    {
+      "seq": 15,
+      "truth": {
+        "total": {
+          "text": "Total 2459",
+          "bounds": [
+            52,
+            44,
+            292,
+            79
+          ]
+        },
+        "order": {
+          "text": "Order not ready",
+          "bounds": [
+            53,
+            139,
+            419,
+            184
+          ]
+        },
+        "left": {
+          "text": "Copy",
+          "bounds": [
+            53,
+            241,
+            170,
+            286
+          ]
+        },
+        "right": {
+          "text": "Copy",
+          "bounds": [
+            653,
+            241,
+            770,
+            286
+          ]
+        }
+      },
+      "recognition_ms": 1365.6860000000108
+    }
+  ]
+}

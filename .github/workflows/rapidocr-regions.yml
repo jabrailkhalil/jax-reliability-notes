@@ -1,0 +1,38 @@
+name: Replay OCR regions
+on:
+  push:
+    paths:
+      - 'examples/rapidocr-regions/**'
+      - '.github/workflows/rapidocr-regions.yml'
+  pull_request:
+    paths:
+      - 'examples/rapidocr-regions/**'
+      - '.github/workflows/rapidocr-regions.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: windows-latest
+            python: '3.14'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: examples/rapidocr-regions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check identity and stale replies
+        run: python -X utf8 -m unittest -v
+      - name: Replay saved observations against the rendered labels
+        run: python -X utf8 measure.py
