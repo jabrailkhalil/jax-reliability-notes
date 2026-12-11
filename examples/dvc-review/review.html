@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-clLI4GIqTcbI/XMKTIXoFnnhdt8hbiSD15HGygK6uNA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV review</title>
+<style>
+:root {
+  --ink: #162e2c;
+  --muted: #526865;
+  --teal: #006755;
+  --mint: #e0f4eb;
+  --line: #d7e2dc;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: var(--ink);
+  background: #f4f6f2;
+  font: 15px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, dl, dd { margin: 0 }
+button, textarea { font: inherit; color: inherit }
+button, summary { cursor: pointer }
+button {
+  background: white; border: 1px solid var(--line); border-radius: 9px;
+  padding: 9px 14px; font-size: 14px; font-weight: 600;
+}
+button:disabled { cursor: default; opacity: .53 }
+button:hover:enabled { background: var(--mint) }
+:focus-visible { outline: 3px solid #925300; outline-offset: 2px }
+code { font: .94em var(--mono); overflow-wrap: anywhere }
+h1, h2, dd, dt { overflow-wrap: anywhere }
+h1 { font-size: clamp(24px, 3vw, 32px); line-height: 1.24; letter-spacing: -.035em }
+h2 { font-size: 19px; line-height: 1.35; letter-spacing: -.025em }
+small, .muted, dt { font-size: 13px; color: var(--muted) }
+.flex { display: flex; align-items: center; gap: 12px }
+.wrap { max-width: 1232px; margin: auto; padding: 0 32px }
+header { background: white; border-bottom: 1px solid var(--line) }
+header .wrap { min-height: 76px; flex-wrap: wrap; padding-block: 14px }
+.brand { font-size: 18px; font-weight: 700; letter-spacing: -.035em }
+.logo { display: block; color: var(--teal) }
+.spacer { margin-left: auto }
+#export {
+  color: white; border-color: var(--teal); background: var(--teal);
+  min-height: 42px; gap: 8px; padding-inline: 17px;
+}
+#export:hover:enabled { background: #004e41 }
+#export:disabled { opacity: 1; background: #deebe4; color: #435d53; border-color: #deebe4 }
+details { position: relative; margin-left: 14px }
+summary { font-size: 13px; color: var(--muted); padding: 4px }
+details dl {
+  position: absolute; z-index: 4; left: 0; top: calc(100% + 10px); background: white;
+  padding: 18px; border: 1px solid var(--line); border-radius: 12px; width: min(390px,85vw);
+  box-shadow: 0 6px 20px #163a3014;
+}
+details dd { font: 14px/1.6 var(--mono) }
+details dd + dt { margin-top: 12px }
+main.wrap {
+  display: grid; grid-template-columns: minmax(0, 1fr) 350px; align-items: start;
+  gap: 20px 24px; grid-template-areas: "plot editor" "data editor"; padding-block: 28px;
+}
+.card { border: 1px solid var(--line); border-radius: 17px; background: white; min-width: 0 }
+.chart { grid-area: plot; padding: 23px 26px 16px }
+.chart p { margin-top: 5px }
+.graph { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px; margin-top: 18px }
+#scale { position: relative; color: var(--muted); font: 12px var(--mono); height: 188px }
+#scale span { position: absolute; right: 0; transform: translateY(-50%) }
+#plot-scroll { overflow-x: auto }
+#plot { isolation: isolate; position: relative; height: 224px }
+#plot svg { width: 100%; height: 188px; display: block }
+.gridline { stroke: #cddcd5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke }
+#series { fill: none; stroke: var(--teal); stroke-width: 2.8; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+#guide { stroke: #508977; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke }
+#plot button {
+  position: absolute; background: transparent; padding: 0; width: 36px; height: 36px;
+  transform: translate(-50%,-50%); border: none; border-radius: 50%;
+}
+#plot button::before {
+  content: ""; display: block; width: 9px; height: 9px; margin: auto;
+  border-radius: 50%; background: white; border: 2px solid var(--teal);
+}
+#plot button:hover::before { box-shadow: 0 0 0 5px #00675524 }
+#plot button[aria-pressed=true]::before {
+  width: 13px; height: 13px; border: 2px solid white; background: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal), 0 0 0 7px #00675522;
+}
+.tick {
+  position: absolute; transform: translateX(-50%); top: 191px; padding: 3px 6px;
+  font: 12px/1.5 var(--mono); border-radius: 6px; color: var(--muted);
+}
+.tick.active { background: var(--teal); color: white }
+.data { grid-area: data; overflow: hidden }
+.data h2 { padding: 18px 24px }
+#sheet { max-height: 366px; overflow: auto; scrollbar-color: #a6bfb4 transparent }
+#sheet:focus-visible { outline-offset: -3px }
+table { width: 100%; border-spacing: 0; font-size: 14px }
+th, td { white-space: pre; padding: 11px 15px; text-align: left; border-top: 1px solid #e6eee9 }
+thead th { position: sticky; top: 0; z-index: 1; background: #f7f9f7; font-weight: 600; color: var(--muted); font-size: 13px }
+th:first-child, td:first-child { padding-left: 24px; color: var(--muted); font: 12px var(--mono) }
+tbody tr { cursor: pointer }
+tbody tr:hover { background: #f6f9f7 }
+tbody tr.active { background: var(--mint) }
+tbody tr.active td:first-child { box-shadow: inset 4px 0 var(--teal); font-weight: bold; color: var(--teal) }
+tbody button { font: 14px var(--mono); border: none; padding: 2px; background: transparent; color: var(--teal) }
+tbody button:hover:enabled { text-decoration: underline }
+.metric { color: var(--teal); font-weight: 650 }
+.mark { color: #624012; font-size: 12px; min-width: 84px }
+.mark:not(:empty)::before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  margin-right: 6px; background: #bf7700; border-radius: 50%;
+}
+.editor { grid-area: editor; position: sticky; top: 16px; padding: 22px; box-shadow: 0 3px 14px #18332605 }
+#prev, #next { min-width: 42px; padding: 4px 10px; font-size: 19px }
+#selected-id { margin: 17px 0; font: 600 23px/1.2 var(--mono); letter-spacing: -.045em }
+#fields { margin-bottom: 24px }
+#fields div { display: flex; gap: 14px; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line) }
+#fields dd { font-weight: 600; text-align: right; white-space: pre-wrap }
+#fields .metric { font-size: 19px }
+label { font-weight: 650 }
+textarea {
+  display: block; resize: vertical; width: 100%; min-height: 116px; padding: 12px;
+  margin: 8px 0 6px; border-radius: 10px; border: 1px solid #9db1a7; background: #fcfdfc;
+}
+textarea::placeholder { color: #62736d }
+textarea[aria-invalid=true] { border-color: #a31f11 }
+#counter { margin-left: auto; font-size: 12px; color: var(--muted) }
+.error, #status.error { color: #a31f11 }
+#status { font-size: 13px; margin-top: 12px; color: var(--muted) }
+#status:empty { margin: 0 }
+@media (max-width: 920px) {
+  .wrap { padding-inline: 18px }
+  main.wrap { grid-template-columns: minmax(0, 1fr) 300px; gap: 14px }
+  .chart, .editor { padding: 18px }
+}
+@media (max-width: 740px) {
+  .wrap { padding-inline: 12px }
+  main.wrap { grid-template-columns: 1fr; grid-template-areas: "plot" "editor" "data"; padding-block: 14px }
+  .editor, details dl { position: static }
+  header .wrap { gap: 8px }
+  details { margin: 0; order: 3; width: 100% }
+  details dl { width: 100% }
+  #note-count { display: none }
+  #export { padding: 8px 12px }
+  .brand { font-size: 16px; gap: 6px }
+  .brand svg { width: 28px }
+  .chart { padding: 16px 12px 8px }
+  .chart h1, .chart p { padding-inline: 4px }
+}
+</style>
+</head>
+<body>
+<noscript>Enable JavaScript in your browser to read the chart and export your notes.</noscript>
+<header>
+  <div class="wrap flex">
+    <div class="brand flex">
+      <svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="currentColor"/>
+        <path d="M7 24l8-10 6 6 8-11" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="21" cy="20" r="3.5" fill="#d0fa82" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      CSV review
+    </div>
+    <details>
+      <summary>Source · <code id="revision-short"></code></summary>
+      <dl>
+        <dt>Revision supplied by the sender</dt><dd id="revision"></dd>
+        <dt>SHA-256 of the original CSV</dt><dd id="digest"></dd>
+      </dl>
+    </details>
+    <div class="spacer flex">
+      <span class="muted" id="note-count"></span>
+      <button id="export" class="flex" disabled>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+          <path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/>
+        </svg>Export notes
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card chart" aria-labelledby="metric">
+    <h1 id="metric"></h1>
+    <p class="muted" id="instructions"><span id="size"></span> in CSV order. Pick a point or row to review it.</p>
+    <div class="graph">
+      <div id="scale" aria-hidden="true"></div>
+      <div id="plot-scroll">
+        <div id="plot" role="group" aria-labelledby="metric" aria-describedby="instructions">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#57c79d" stop-opacity=".33"/>
+                <stop offset="1" stop-color="#57c79d" stop-opacity=".02"/>
+              </linearGradient>
+            </defs>
+            <path id="grid" class="gridline"/>
+            <path id="fill" fill="url(#wash)"/>
+            <path id="guide"/>
+            <path id="series"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside class="card editor" aria-labelledby="selected-id">
+    <div class="flex">
+      <span class="muted" id="position"></span>
+      <button class="spacer" id="prev" aria-label="Previous row">←</button>
+      <button id="next" aria-label="Next row">→</button>
+    </div>
+    <h2 id="selected-id" aria-live="polite"></h2>
+    <dl id="fields"></dl>
+    <div class="flex">
+      <label for="note">Your note</label>
+      <span id="counter"></span>
+    </div>
+    <textarea id="note" autocomplete="off" spellcheck="false" rows="5" aria-describedby="counter hint status" placeholder="What should the author check?"></textarea>
+    <small id="hint">Notes stay in this tab. Export them as JSON before closing, then email the file back.</small>
+    <p id="status" role="status"></p>
+  </aside>
+  <section class="card data" aria-labelledby="all-rows">
+    <h2 id="all-rows">All rows</h2>
+    <div id="sheet" tabindex="0" role="region" aria-label="CSV data">
+      <table aria-labelledby="all-rows">
+        <thead><tr id="columns"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="source">{"source":{"format":"dvc-review/1","revision":"332a53a0aac6258067e3efe01af1d6c2ac33cf73","csv_sha256":"2c1df2923d316f0c7ad7a0f8796dfbe6c56fd6c0d8a48964f8747a35c8a26bf1","metric":"Validation F1"},"columns":["id","Validation F1","Training loss","Validation loss"],"rows":[["epoch-01","0.612","0.972","1.021"],["epoch-02","0.674","0.831","0.897"],["epoch-03","0.720","0.723","0.791"],["epoch-04","0.749","0.669","0.721"],["epoch-05","0.788","0.621","0.688"],["epoch-06","0.765","0.581","0.753"],["epoch-07","0.806","0.522","0.655"],["epoch-08","0.821","0.486","0.648"],["epoch-09","0.839","0.442","0.621"],["epoch-10","0.847","0.420","0.610"],["epoch-11","0.823","0.404","0.697"],["epoch-12","0.862","0.372","0.583"]],"noteLimit":2000}</script>
+<script id="app">
+"use strict";
+const byId = id => document.getElementById(id);
+const {source, columns, rows, noteLimit} = JSON.parse(byId("source").textContent);
+const metric = columns.indexOf(source.metric);
+const count = rows.length;
+const number = i => String(i + 1).padStart(2, "0");
+const note = byId("note");
+const drafts = new Map();
+const items = [];
+let selected = 0;
+let lastExport = "[]";
+
+function append(parent, tag, text, cls = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = cls;
+  parent.append(node);
+  return node;
+}
+
+byId("revision-short").textContent = source.revision.length > 12
+  ? source.revision.slice(0, 12) + "…" : source.revision;
+byId("revision").textContent = source.revision;
+byId("digest").textContent = source.csv_sha256;
+byId("size").textContent = count + (count === 1 ? " row" : " rows");
+byId("metric").textContent = source.metric;
+document.title = source.metric + " · CSV review";
+
+const values = rows.map(row => Number(row[metric]));
+const min = Math.min(...values);
+const max = Math.max(...values);
+const x = i => 100 * (i + 0.5) / count;
+const y = i => min === max ? 50 : 12 + 76 * (max - values[i]) / (max - min);
+const ticks = min === max ? [[50, min]] : [[12, max], [50, (max + min) / 2], [88, min]];
+const plot = byId("plot");
+plot.style.minWidth = count * 42 + "px";
+const plotHeight = plot.querySelector("svg").getBoundingClientRect().height;
+byId("grid").setAttribute("d", ticks.map(([pos]) => "M0 " + pos + "H100").join(" "));
+byId("scale").style.width = Math.max(...ticks.map(([,v]) => String(+v.toFixed(7)).length)) + "ch";
+for (const [pos, value] of ticks) {
+  append(byId("scale"), "span", String(+value.toFixed(7))).style.top = pos + "%";
+}
+const line = rows.map((row, i) => (i ? "L" : "M") + x(i) + " " + y(i)).join(" ");
+byId("series").setAttribute("d", line);
+byId("fill").setAttribute("d", line + " V100 H" + x(0) + " Z");
+
+for (const col of ["#", ...columns, "Notes"]) {
+  append(byId("columns"), "th", col).scope = "col";
+}
+rows.forEach((row, i) => {
+  const label = "Row " + (i + 1) + ", " + row[0] + ", " + source.metric + " " + row[metric];
+  const point = append(plot, "button", "");
+  point.dataset.id = row[0];
+  point.setAttribute("aria-label", label);
+  point.title = label;
+  point.style.left = x(i) + "%";
+  point.style.top = y(i) * plotHeight / 100 + "px";
+  const tick = append(plot, "span", number(i), "tick");
+  tick.style.left = point.style.left;
+  tick.setAttribute("aria-hidden", "true");
+  const tr = append(byId("rows"), "tr", "");
+  tr.dataset.id = row[0];
+  append(tr, "td", number(i));
+  const rowHeader = append(tr, "th", "");
+  rowHeader.scope = "row";
+  const button = append(rowHeader, "button", row[0]);
+  row.slice(1).forEach((value,k) => append(tr, "td", value, k + 1 === metric ? "metric" : ""));
+  const mark = append(tr, "td", "", "mark");
+  items.push({point, tick, tr, button, mark});
+  point.addEventListener("click", () => select(i));
+  tr.addEventListener("click", () => select(i));
+  point.addEventListener("keydown", event => {
+    const target = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: count - 1};
+    if (!Object.hasOwn(target, event.key)) return;
+    event.preventDefault();
+    select(Math.min(count - 1, Math.max(0, target[event.key])));
+    items[selected].point.focus({preventScroll: true});
+  });
+});
+
+function showSelection(i) {
+  const sheet = byId("sheet");
+  const row = items[i].tr.getBoundingClientRect();
+  const bounds = sheet.getBoundingClientRect();
+  const top = bounds.top + byId("columns").offsetHeight;
+  if (row.top < top) sheet.scrollTop -= top - row.top;
+  if (row.bottom > bounds.top + sheet.clientHeight) sheet.scrollTop += row.bottom - bounds.top - sheet.clientHeight;
+  const scroll = byId("plot-scroll");
+  if (scroll.scrollWidth > scroll.clientWidth) {
+    scroll.scrollLeft = plot.clientWidth * x(i) / 100 - scroll.clientWidth / 2;
+  }
+}
+
+function select(i) {
+  selected = i;
+  const row = rows[i];
+  items.forEach(({point, tick, tr, button}, index) => {
+    point.tabIndex = index === i ? 0 : -1;
+    point.setAttribute("aria-pressed", index === i);
+    button.setAttribute("aria-pressed", index === i);
+    tick.classList.toggle("active", index === i);
+    tr.classList.toggle("active", index === i);
+  });
+  byId("guide").setAttribute("d", "M" + x(i) + " " + y(i) + " V100");
+  byId("position").textContent = "Row " + (i + 1) + " of " + count;
+  byId("selected-id").textContent = row[0];
+  byId("prev").disabled = i === 0;
+  byId("next").disabled = i === count - 1;
+  byId("fields").replaceChildren();
+  columns.slice(1).forEach((name, k) => {
+    const field = append(byId("fields"), "div", "");
+    append(field, "dt", name);
+    append(field, "dd", row[k + 1], k + 1 === metric ? "metric" : "");
+  });
+  note.value = drafts.get(row[0]) ?? "";
+  update();
+  showSelection(i);
+}
+
+function invalid(text) {
+  return !text.trim() || [...text].length > noteLimit ||
+    /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ud800-\udfff]/u.test(text);
+}
+
+function notes() {
+  return rows.filter(([id]) => drafts.has(id)).map(([id]) => ({id, note: drafts.get(id)}));
+}
+
+function update() {
+  let problem = "";
+  rows.forEach(([id],i) => {
+    const mark = items[i].mark;
+    mark.textContent = drafts.has(id) ? "Added" : "";
+    if (drafts.has(id) && invalid(drafts.get(id))) {
+      mark.textContent = "Check";
+      problem ||= id;
+    }
+  });
+  const length = [...note.value].length;
+  byId("counter").textContent = length + " / " + noteLimit;
+  note.setAttribute("aria-invalid", length > 0 && invalid(note.value));
+  byId("note-count").textContent = drafts.size + (drafts.size === 1 ? " note" : " notes");
+  byId("export").disabled = !drafts.size || !!problem;
+  byId("status").classList.toggle("error", !!problem);
+  byId("status").textContent = problem
+    ? "Check " + problem + ". Use 1–" + noteLimit + " characters of plain text or clear the note."
+    : "";
+}
+
+note.addEventListener("input", () => {
+  const id = rows[selected][0];
+  if (note.value) drafts.set(id, note.value);
+  else drafts.delete(id);
+  update();
+});
+byId("prev").addEventListener("click", () => select(selected - 1));
+byId("next").addEventListener("click", () => select(selected + 1));
+byId("export").addEventListener("click", () => {
+  const entries = notes();
+  const json = JSON.stringify({...source, notes: entries}, null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "notes-" + source.csv_sha256.slice(0,12) + ".json";
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  lastExport = JSON.stringify(entries);
+  byId("status").textContent = "Download requested. Check your downloads for " + download.download + ".";
+});
+window.addEventListener("beforeunload", event => {
+  if (JSON.stringify(notes()) !== lastExport) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+select(0);
+</script>
+</body>
+</html>
