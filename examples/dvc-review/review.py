@@ -79,8 +79,8 @@ def load_source(path, revision, metric):
     return {"source": source, "columns": columns, "rows": rows, "noteLimit": NOTE_LIMIT}
 
 
-def render(report):
-    template = Path(__file__).with_name("template.html").read_text(encoding="utf-8")
+def render(report, template_name="template.html"):
+    template = Path(__file__).with_name(template_name).read_text(encoding="utf-8")
     script = template.split('<script id="app">', 1)[1].split("</script>", 1)[0]
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     # JSON string quoting alone does not stop the HTML parser at a closing script tag.
@@ -98,25 +98,28 @@ def unique_object(pairs):
 
 
 def verify(report, path):
+    return verify_notes(report["source"], {row[0] for row in report["rows"]}, path)
+
+
+def verify_notes(source, ids, path):
     payload = json.loads(
         read_limited(path, JSON_LIMIT).decode("utf-8"), object_pairs_hook=unique_object
     )
-    source = report["source"]
     if not isinstance(payload, dict) or set(payload) != set(source) | {"notes"}:
         raise ValueError("Unexpected notes document.")
     for key, value in source.items():
         if payload[key] != value:
             raise ValueError(f"Notes do not match {key}.")
     notes = payload["notes"]
-    ids = {row[0] for row in report["rows"]}
+    ids = set(ids)
     if not isinstance(notes, list) or not 1 <= len(notes) <= len(ids):
-        raise ValueError("Expected one or more row notes.")
+        raise ValueError("Expected one or more notes, at most one per id.")
     for item in notes:
         if not isinstance(item, dict) or set(item) != {"id", "note"}:
             raise ValueError("Each note must have exactly an id and note.")
         identifier, note = item["id"], item["note"]
         if not isinstance(identifier, str) or identifier not in ids:
-            raise ValueError("Unknown or duplicate row id.")
+            raise ValueError("Unknown or duplicate id.")
         ids.remove(identifier)
         if (
             not isinstance(note, str)

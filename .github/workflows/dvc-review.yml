@@ -1,4 +1,4 @@
-name: Reproduce the offline CSV review
+name: Reproduce offline CSV and plot reviews
 on:
   push:
     paths:
@@ -28,6 +28,53 @@ jobs:
         shell: bash
         working-directory: examples/dvc-review
         run: |
+          python -m pip install --only-binary=:all: -r requirements-plots.txt
           python -m unittest -v
           python review.py build example.csv --revision 332a53a0aac6258067e3efe01af1d6c2ac33cf73 --metric "Validation F1" --output copy.html
           cmp review.html copy.html
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DVC_NO_ANALYTICS: '1'
+      DVC_NO_DAEMON: '1'
+    defaults:
+      run:
+        working-directory: examples/dvc-review
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install sender and browser test dependencies
+        run: |
+          python -m pip install -r requirements-plots.txt dvc==3.67.1 playwright==1.66.0
+          python -m pip check
+          python -m playwright install --with-deps chromium firefox
+      - name: Recover an older DVC output and verify notes offline in both browsers
+        run: |
+          tmp=$(mktemp -d)
+          git init -q "$tmp/repo"
+          cp -r plots "$tmp/repo/input"
+          pushd "$tmp/repo"
+          git config user.name jabrailkhalil
+          git config user.email 78273416+jabrailkhalil@users.noreply.github.com
+          dvc init
+          dvc stage add -n collect -d input -o output cp -r input output
+          dvc repro
+          git add .
+          git commit -qm 'Track three plots'
+          rev=$(git rev-parse HEAD)
+          test -z "$(git ls-files output)"
+          git rm input/changes.pdf
+          dvc repro
+          test ! -f output/changes.pdf
+          git add dvc.lock
+          git commit -qm 'Keep only the PNG and SVG'
+          popd
+          dvc get "$tmp/repo" output --rev "$rev" -o "$tmp/recovered"
+          diff -r plots "$tmp/recovered"
+          python check_plots.py --snapshot "$tmp/recovered" --revision "$rev"
