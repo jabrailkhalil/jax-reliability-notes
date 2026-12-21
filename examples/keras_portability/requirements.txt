@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+keras==3.12.0
+jax[cpu]==0.7.2
+tensorflow-cpu==2.20.0
+numpy==2.2.6
