@@ -1,0 +1,51 @@
+name: Keras layer portability
+on:
+  push:
+    paths:
+      - examples/keras-portability/**
+      - .github/workflows/keras-portability.yml
+  pull_request:
+    paths:
+      - examples/keras-portability/**
+      - .github/workflows/keras-portability.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: examples/keras-portability
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Run JAX and TensorFlow on CPU in separate environments
+        run: |
+          for backend in jax tensorflow; do
+            python -m venv "$RUNNER_TEMP/$backend"
+            exe="$RUNNER_TEMP/$backend/bin/python"
+            "$exe" -m pip install -q -r "$backend.txt"
+            "$exe" -m pip check
+            "$exe" -m pip freeze > "$backend-freeze.txt"
+            KERAS_BACKEND="$backend" "$exe" probe.py > "$backend.json"
+          done
+      - name: Validate the working layer and isolate the broken declaration
+        run: |
+          python check.py jax.json tensorflow.json
+          rc=0
+          python check.py jax.json tensorflow.json --case WrongWidth || rc=$?
+          test "$rc" = 1
+          python -m unittest -v test_reports
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: keras-portability
+          path: |
+            examples/keras-portability/*.json
+            examples/keras-portability/*-freeze.txt

@@ -1,0 +1,4 @@
+.venv-*/
+*.json
+*-freeze.txt
+__pycache__/
