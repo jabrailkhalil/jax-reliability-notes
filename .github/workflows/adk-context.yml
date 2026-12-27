@@ -14,7 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Python 3.12.10 has a setup-python build for 24.04, but not 26.04.
+          - os: ubuntu-24.04
             race: '--race'
           - os: windows-latest
             race: ''
