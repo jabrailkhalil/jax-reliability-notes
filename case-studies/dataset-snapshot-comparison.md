@@ -59,6 +59,8 @@ python examples/dataset_diff.py examples/dataset-diff-fixtures/counter-before ex
 
 Look for `"changed": [{"key": "r1", "fields": ["counter"]}]`. The row with the null stays unchanged. Replacing that null with zero would be a second edit.
 
+I [ran this example on Linux and Windows](https://github.com/jabrailkhalil/jax-reliability-notes/actions/runs/52106538408) with Python 3.11, 3.14 and 3.12.10. Each environment passed 23 tests with 268 subtests and eight CLI cases. All six deliberately broken variants failed their intended checks, including one that converts counters to floats.
+
 ## Input contract
 
 Each snapshot contains a `manifest.json`, `features.json`, `config.json`, and zero or more JSONL shards. The manifest seals every declared file with its actual SHA256 and records the format version, key column, declared column order, and shard paths. Changing features, configuration, order or file bytes changes the complete snapshot identity.
