@@ -79,6 +79,27 @@ def check_cli() -> dict:
         if actual != answer or report["complete"] is not True:
             raise AssertionError(f"CLI {name}: {report}")
         results[name] = report
+    process = run_python(
+        [
+            "examples/dataset_diff.py",
+            str(fixtures / "counter-before"),
+            str(fixtures / "counter-after"),
+        ]
+    )
+    if process.returncode:
+        raise AssertionError(f"CLI int64: {process.returncode}: {process.stdout}")
+    report = json.loads(process.stdout)
+    if (
+        report["status"] != "different"
+        or report["complete"] is not True
+        or report["changed"] != [{"key": "r1", "fields": ["counter"]}]
+        or any(
+            report[k]
+            for k in ("added", "removed", "features_changed", "label_meaning_changes")
+        )
+    ):
+        raise AssertionError(f"CLI int64: {report}")
+    results["counter-unit-edit"] = report
     for name, bound in (
         ("row-overflow", "--max-rows"),
         ("byte-overflow", "--max-bytes"),
@@ -121,9 +142,15 @@ def check_negative_controls() -> list[dict]:
         ),
         (
             "ignore-decoded-label-meaning",
-            "        if old[key].label_name != new[key].label_name:",
+            '        if "label" in shared and old[key].label_name != new[key].label_name:',
             "        if False:",
             "test_identical_data_bytes_can_change_label_meanings",
+        ),
+        (
+            "round-int64-through-float64",
+            "(c, row[c]) for c in columns",
+            "(c, float(row[c]) if c in counters and row[c] is not None else row[c]) for c in columns",
+            "test_nullable_int64_preserves_a_unit_edit_above_float_precision",
         ),
         (
             "overwrite-duplicate-keys",

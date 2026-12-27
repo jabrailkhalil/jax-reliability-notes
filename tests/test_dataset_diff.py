@@ -98,6 +98,18 @@ class DatasetDiffOracleTests(unittest.TestCase):
         with self.assertRaises((ValueError, OSError)):
             load_snapshot(directory, **bounds)
 
+    def counters(self, *values):
+        features = {
+            "id": FEATURES["id"],
+            "counter": {"_type": "Value", "dtype": "int64"},
+        }
+        rows = [{"id": f"r{i}", "counter": v} for i, v in enumerate(values, 1)]
+        return self.make_snapshot(
+            shards=[("rows.jsonl", row_bytes(rows))],
+            features=features,
+            column_order=list(features),
+        )
+
     def run_cli(self, before, after):
         output = io.StringIO()
         with (
@@ -127,6 +139,103 @@ class DatasetDiffOracleTests(unittest.TestCase):
         for field in ("before", "after"):
             self.assertIsInstance(report[field], str)
             self.assertTrue(report[field])
+
+    def test_nullable_int64_preserves_a_unit_edit_above_float_precision(self):
+        before = self.counters(2**53, None)
+        after = self.counters(2**53 + 1, None)
+        self.assertEqual(float(2**53), float(2**53 + 1))
+        code, report = self.run_cli(before, after)
+        self.assertEqual(code, 0)
+        self.assert_report(
+            report,
+            status="different",
+            data_files_equal=False,
+            changed=[{"key": "r1", "fields": ["counter"]}],
+        )
+
+    def test_int64_limits_and_null_are_distinct_from_zero(self):
+        lo, hi = -(2**63), 2**63 - 1
+        left = load_snapshot(self.counters(lo, hi, None, 0, hi))
+        right = load_snapshot(self.counters(lo + 1, hi - 1, 0, None, hi))
+        self.assert_report(compare_snapshots(left, left))
+        for a, b in ((left, right), (right, left)):
+            self.assert_report(
+                compare_snapshots(a, b),
+                status="different",
+                data_files_equal=False,
+                changed=[{"key": f"r{i}", "fields": ["counter"]} for i in range(1, 5)],
+            )
+
+    def test_int64_does_not_coerce_boolean_float_text_or_overflow(self):
+        for bad in (True, False, 1.0, "1", 2**63, -(2**63) - 1, [], {}):
+            with self.subTest(value=bad):
+                snapshot = self.counters(None, bad)
+                with patch.object(
+                    dataset_diff_module.Dataset, "from_dict"
+                ) as construct:
+                    self.assert_invalid(snapshot)
+                    construct.assert_not_called()
+
+    def test_nullable_is_not_optional_and_requires_declared_int64(self):
+        snapshot = self.counters(None)
+        self.replace_file(snapshot, "rows.jsonl", row_bytes([{"id": "r1"}]))
+        self.assert_invalid(snapshot)
+        for dtype in ("float64", "uint64", "int32", "string"):
+            with self.subTest(dtype=dtype):
+                snapshot = self.counters(1)
+                features = {
+                    "id": FEATURES["id"],
+                    "counter": {"_type": "Value", "dtype": dtype},
+                }
+                self.replace_file(snapshot, "features.json", json_bytes(features))
+                self.assert_invalid(snapshot)
+
+    def test_int64_fields_follow_keys_and_preserve_label_and_text_edits(self):
+        features = copy_features()
+        features["views"] = features["votes"] = {"_type": "Value", "dtype": "int64"}
+        a = dict(ROWS[0], views=2**53, votes=None)
+        b = dict(ROWS[1], views=None, votes=0)
+
+        def loaded(rows):
+            return load_snapshot(
+                self.make_snapshot(
+                    features=features,
+                    column_order=list(features),
+                    shards=[("rows.jsonl", row_bytes(rows))],
+                )
+            )
+
+        left = loaded([a, b])
+        self.assert_report(
+            compare_snapshots(left, loaded([b, a])), data_files_equal=False
+        )
+        right = loaded([b, dict(a, text="edit", label=1, views=2**53 + 1)])
+        report = compare_snapshots(left, right)
+        self.assertEqual(
+            report["changed"], [{"key": "r1", "fields": ["label", "text", "views"]}]
+        )
+        self.assertEqual([x["key"] for x in report["label_meaning_changes"]], ["r1"])
+
+    def test_added_nullable_column_is_a_schema_change_not_a_row_edit(self):
+        original = load_snapshot(self.make_snapshot())
+        features = copy_features()
+        features["visits"] = {"_type": "Value", "dtype": "int64"}
+        with_visits = load_snapshot(
+            self.make_snapshot(
+                features=features,
+                column_order=list(features),
+                shards=[
+                    ("rows.jsonl", row_bytes([dict(r, visits=None) for r in ROWS]))
+                ],
+            )
+        )
+        self.assert_report(
+            compare_snapshots(original, with_visits),
+            status="different",
+            features_changed=True,
+            column_order_changed=True,
+            data_files_equal=False,
+        )
 
     def test_identical_data_bytes_can_change_label_meanings(self):
         features = copy_features()

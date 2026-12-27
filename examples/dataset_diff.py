@@ -12,7 +12,6 @@ from typing import Any
 
 from datasets import ClassLabel, Dataset, Features
 
-_COLUMNS = {"id", "text", "label"}
 _METADATA = {"features.json", "config.json"}
 
 
@@ -63,8 +62,7 @@ def _file(root: Path, name: str) -> Path:
 @dataclass(frozen=True, slots=True)
 class Row:
     key: str
-    text: str
-    label: int
+    fields: tuple[tuple[str, str | int | None], ...]
     label_name: str | None
 
 
@@ -103,11 +101,14 @@ def load_snapshot(
     columns = manifest["column_order"]
     _require(
         isinstance(columns, list)
-        and all(isinstance(c, str) for c in columns)
-        and len(columns) == 3
-        and set(columns) == _COLUMNS,
+        and all(isinstance(c, str) and c for c in columns)
+        and len(columns) == len(set(columns)) > 1
+        and "id" in columns
+        and ("text" in columns) == ("label" in columns),
         "invalid declared column order",
     )
+    declared = set(columns)
+    counters = declared - {"id", "text", "label"}
     data_files = manifest["data_files"]
     _require(
         isinstance(data_files, list)
@@ -139,29 +140,36 @@ def load_snapshot(
 
     feature_document = _json(contents["features.json"])
     _require(
-        isinstance(feature_document, dict) and set(feature_document) == _COLUMNS,
+        isinstance(feature_document, dict) and set(feature_document) == declared,
         "unsupported feature columns",
     )
-    for column in ("id", "text"):
+    for column in declared & {"id", "text"}:
         _require(
             feature_document[column] == {"_type": "Value", "dtype": "string"},
             "id and text must use Value(string)",
         )
-    label = feature_document["label"]
-    _require(
-        isinstance(label, dict)
-        and set(label) == {"_type", "names"}
-        and label["_type"] == "ClassLabel",
-        "label must use explicit ClassLabel names",
-    )
-    names = label["names"]
-    _require(
-        isinstance(names, list)
-        and bool(names)
-        and all(isinstance(n, str) and bool(n) for n in names)
-        and len(names) == len(set(names)),
-        "invalid ClassLabel names",
-    )
+    for column in counters:
+        _require(
+            feature_document[column] == {"_type": "Value", "dtype": "int64"},
+            "numeric columns must use Value(int64)",
+        )
+    names: list[str] = []
+    if "label" in declared:
+        label = feature_document["label"]
+        _require(
+            isinstance(label, dict)
+            and set(label) == {"_type", "names"}
+            and label["_type"] == "ClassLabel",
+            "label must use explicit ClassLabel names",
+        )
+        names = label["names"]
+        _require(
+            isinstance(names, list)
+            and bool(names)
+            and all(isinstance(n, str) and bool(n) for n in names)
+            and len(names) == len(set(names)),
+            "invalid ClassLabel names",
+        )
     config = _json(contents["config.json"])
     _require(
         isinstance(config, dict)
@@ -182,12 +190,19 @@ def load_snapshot(
             key = row["id"]
             _require(isinstance(key, str) and bool(key), "id must be a nonempty string")
             _require(key not in seen, "duplicate row key id")
-            _require(set(row) == _COLUMNS, "row fields do not match the schema")
-            _require(isinstance(row["text"], str), "text must be a string")
-            _require(
-                type(row["label"]) is int and -1 <= row["label"] < len(names),
-                "invalid ClassLabel code",
-            )
+            _require(set(row) == declared, "row fields do not match the schema")
+            if "label" in declared:
+                _require(isinstance(row["text"], str), "text must be a string")
+                _require(
+                    type(row["label"]) is int and -1 <= row["label"] < len(names),
+                    "invalid ClassLabel code",
+                )
+            for column in counters:
+                value = row[column]
+                _require(
+                    value is None or (type(value) is int and -(2**63) <= value < 2**63),
+                    "expected a signed 64-bit integer or null",
+                )
             _require(len(raw_rows) < max_rows, "row limit exceeded")
             seen.add(key)
             raw_rows.append(row)
@@ -198,15 +213,16 @@ def load_snapshot(
         {c: [row[c] for row in raw_rows] for c in columns}, features=features
     )
     _require(dataset.column_names == columns, "native column order changed")
-    class_label = features["label"]
-    _require(isinstance(class_label, ClassLabel), "native label feature changed")
+    class_label = features.get("label")
+    if "label" in declared:
+        _require(isinstance(class_label, ClassLabel), "native label feature changed")
+    # Keep Arrow's native integers. A nullable column cast to float64 can lose a unit.
     rows = tuple(
         Row(
             key=row["id"],
-            text=row["text"],
-            label=row["label"],
+            fields=tuple((c, row[c]) for c in columns if c != "id"),
             label_name=None
-            if row["label"] == -1
+            if class_label is None or row["label"] == -1
             else class_label.int2str(row["label"]),
         )
         for row in dataset
@@ -236,13 +252,13 @@ def compare_snapshots(before: Snapshot, after: Snapshot) -> dict[str, Any]:
     removed = sorted(old.keys() - new.keys())
     changed = []
     meanings = []
+    shared = (set(before.column_order) & set(after.column_order)) - {"id"}
     for key in sorted(old.keys() & new.keys()):
-        fields = [
-            f for f in ("label", "text") if getattr(old[key], f) != getattr(new[key], f)
-        ]
+        left, right = dict(old[key].fields), dict(new[key].fields)
+        fields = sorted(f for f in shared if left[f] != right[f])
         if fields:
             changed.append({"key": key, "fields": fields})
-        if old[key].label_name != new[key].label_name:
+        if "label" in shared and old[key].label_name != new[key].label_name:
             meanings.append(
                 {"key": key, "before": _meaning(old[key]), "after": _meaning(new[key])}
             )
