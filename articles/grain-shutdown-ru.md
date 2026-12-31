@@ -1,6 +1,6 @@
 # Проверка параллельного завершения workers в Google Grain
 
-Jabrail Khalil · 12 октября 2026
+[Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil) · 12 октября 2026
 
 Закрытие pipeline тоже часть его корректности. Я разбираю [Grain #1410](https://github.com/google/grain/issues/1410): последовательное закрытие дочерних итераторов складывает задержки завершения независимых workers. В [моём PR #1430](https://github.com/google/grain/pull/1430) cleanup запускается параллельно, но `close()` по-прежнему ждёт его окончания. Ни worker timeout, ни тестовые пороги не ослабляются.
 

@@ -1,6 +1,6 @@
 # An empty agent event can hide the current request
 
-By Jabrail Khalil · 6 November 2026
+By [Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil) · 6 November 2026
 
 I fixed this in [Google ADK Go #1895](https://github.com/google/adk-go/pull/1895), merged on 5 November in [`6caa3b85`](https://github.com/google/adk-go/commit/6caa3b853ea4d179124f089daf6f39498dc93425). This lab runs a real ADK workflow against that commit and its immediate parent. Both model implementations are local recorders, so the example needs no API key or model service.
 

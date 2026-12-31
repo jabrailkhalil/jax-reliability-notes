@@ -2,7 +2,7 @@
 
 [English](fisher-lda.md) · [Русский](fisher-lda-ru.md)
 
-Prepared by Jabrail Khalil. This is runnable teaching material, not a record of an event, mentoring session, attendance or external adoption.
+Prepared by [Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil). This is runnable teaching material, not a record of an event, mentoring session, attendance or external adoption.
 
 Audience: Python developers familiar with matrix multiplication and basic differentiation. Prerequisites: Python 3.12, Git, a CPU, and the pinned environment in the [English article](../articles/generalized-eigh-lda.md#reproduce-the-lab) or [Russian article](../articles/generalized-eigh-lda-ru.md). No accelerator or paid cloud account is needed. Install and run the checks before the session; installation time is not included in the 45 minutes.
 

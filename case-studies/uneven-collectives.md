@@ -1,6 +1,6 @@
 # When a constant is not constant across replica groups
 
-By Jabrail Khalil. [Issue #41132](https://github.com/jax-ml/jax/issues/41132) · [Submitted PR #41157](https://github.com/jax-ml/jax/pull/41157).
+By [Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil). [Issue #41132](https://github.com/jax-ml/jax/issues/41132) · [Submitted PR #41157](https://github.com/jax-ml/jax/pull/41157).
 
 Update, 31 October 2026: Jake VanderPlas fixed the reported issue in [upstream commit f56ada2601](https://github.com/jax-ml/jax/commit/f56ada2601eab90fe8a938c9e3f6b96451170623) on 30 October. I closed my PR as superseded; it was not merged. The issue was reported by [the-Shallow](https://github.com/the-Shallow). The reproduction and test results below describe my original CPU investigation at the pinned revisions, not a new run against current main. I did not execute GPU or TPU checks.
 

@@ -1,6 +1,6 @@
 # JAX reliability notes
 
-Reproducible investigations of JAX correctness and related Google AI infrastructure, by Jabrail Khalil.
+Reproducible investigations of JAX correctness and related Google AI infrastructure, by [Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil).
 
 I follow a small loop: calculate an independent expected result, reproduce the bug on upstream code, understand the transformation involved, and add a regression test before changing the implementation.
 

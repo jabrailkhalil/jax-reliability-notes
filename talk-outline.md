@@ -1,6 +1,6 @@
 # Testing numerical APIs that return plausible wrong answers
 
-Prepared 10-minute technical session by Jabrail Khalil. Both examples use CPU; no accelerator is required. This is an outline, not a record of a delivered session.
+Prepared 10-minute technical session by [Jabrail (Dzhabrail) Khalilov](https://github.com/jabrailkhalil). Both examples use CPU; no accelerator is required. This is an outline, not a record of a delivered session.
 
 ## 0:00–1:00 — Establish the testing loop
 
